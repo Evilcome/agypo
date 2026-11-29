@@ -1,0 +1,11 @@
+{
+  "name": "agypo",
+  "displayName": "AGYPO",
+  "description": "Antigravity-native autonomous engineering plugin: de-Cursored pstack standalone skills, 24 principles, and 22 progressive playbooks.",
+  "version": "2.0.0",
+  "suggestedPrompts": [
+    "用 agypo-mode 定位并彻底修复这个 Bug，先做最小复现再给回归测试",
+    "用 agypo-mode 针对这个模块做性能爬坡优化，固定基准多次采样并记录每次取舍",
+    "用 interrogate 对抗审查当前分支改动，只保留有真实运行复现证明的缺陷"
+  ]
+}
