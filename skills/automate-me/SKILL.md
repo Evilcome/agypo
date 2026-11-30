@@ -27,7 +27,7 @@ Update mode changes the rest of the flow:
 
 Locate recent conversations belonging to the active workspace before fanning out (using the `conversations` skill to filter to this workspace, then reading `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`). Never read transcripts from unrelated projects without permission.
 
-Survey recent agent conversations within that scope for recurring patterns. First read and resolve the `mechanical` slot per the Subagents section of the **agypo-mode** skill, then run multiple parallel read-only subagents across slices of history (e.g. last 2–4 weeks, split into 3 slices so each has enough material). Each slice mining subagent reads transcripts from the workspace-scoped list the parent provides, looks for the signals below, and returns a short structured list of patterns it saw with evidence pointers. Default signals worth hunting:
+Survey recent agent conversations within that scope for recurring patterns. First read and resolve the `mechanical` slot per the Delegation section of the **agypo-mode** skill, then run multiple parallel read-only subagents across slices of history (e.g. last 2–4 weeks, split into 3 slices so each has enough material). Each slice mining subagent reads transcripts from the workspace-scoped list the parent provides, looks for the signals below, and returns a short structured list of patterns it saw with evidence pointers. Default signals worth hunting:
 
 - Response preferences (length, tone, format, "dumb it down" corrections)
 - Delegation habits (subagents, models, specialized workflows, parallelism)

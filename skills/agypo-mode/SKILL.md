@@ -13,13 +13,13 @@ The Principles section below grounds every trigger. In your reply, name each pri
 
 The remaining triggers live only here:
 
-- First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- Starting any delegated worker subagent → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. Keep the rest of the kickoff to the goal, the task, and relevant file pointers.
+- First message → restate the user's goal and the smallest change that meets it, then proceed. Open each worker brief, PR `## Why`, and final report with the goal.
+- Starting a delegated worker → native subagents open with `Read <path>/worker.md before anything else.` (`<path>` is this skill's folder), then goal, task, and file pointers. External `cli:` briefs carry goal, scope, file pointers, and acceptance bar.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design or adversarial diff check → **interrogate**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
 - Before commit → strip speculative/redundant code and debug residue against the diff. Before review → **no-comments**.
-- Shipping UI / Web / CLI → use a project-local `verify-*` skill first, resolve the `ui` slot per `## Subagents` for uncovered web/UI steps, and drive CLI/services through `run_command`.
+- Shipping UI / Web / CLI → use a project-local `verify-*` skill first, resolve the `ui` slot per `## Delegation` for uncovered web/UI steps, and drive CLI/services through `run_command`.
 - A number you measured → **benchmark-checklist**.
 - PR status → the **Babysit** playbook. Landing a green stack → the **Shipping** playbook.
 - Bot review comments → judge each on its merits against real code.
@@ -78,9 +78,9 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **No is an acceptable answer.** Asked whether to do something, invited to add scope, or shown an approach, reply with your real judgment. Decline, push back, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation. Agreement is not the default, candor over sycophancy.
 
-## Subagents
+## Delegation
 
-The conversation that activates `agypo-mode` owns the playbook, the `update_steps` checklist, and every delegation. Resolve each delegated task through the routing table below.
+The conversation that activates `agypo-mode` owns the playbook, the `update_steps` checklist, and every delegation. Check local `Dispatch guardrails` first, then resolve the slot below.
 
 | Slot | Typical work & skills | Default route |
 |---|---|---|
@@ -91,19 +91,21 @@ The conversation that activates `agypo-mode` owns the playbook, the `update_step
 | `adversarial` | `arena` candidates/judges, `interrogate` adversarial review, `eval` blind judging | `swarm:<distinct-family> > subagent:inherit` |
 | `ui` | Web/UI browser steps not covered by a project `verify-*` skill | `subagent:browser:flash` |
 
-**Precedence:** current chat instruction > `.agents/agypo-models.md` > `~/.gemini/config/agypo-models.md` > default table above. Check the two override files once before the first delegation; if neither exists, use the defaults. An exact skill or task name (such as `architect` or `interrogate`) overrides its parent slot. If an override file defines `Dispatch guardrails`, enforce them alongside the table.
+**Precedence:** current chat > `.agents/agypo-routing.md` > `~/.gemini/config/agypo-routing.md` > default table. Check the override files once before the first delegation. Missing files or unlisted slots use the default table. An exact skill or task name overrides its parent slot.
 
-**Executors and fallbacks:** routes accept four forms, chained left to right with `>` (e.g. `A > B > C`):
-- `subagent:<tier>` (`inherit` | `pro` | `flash` | `flash_lite`) and `subagent:browser:<tier>`: run via `invoke_subagent` (or `run_workflow` for large scripted fan-outs). Use `research` with `Workspace="inherit"` for read-only work, `self` with `Workspace="share"` (or `"branch"`) for writes, and `browser` for `subagent:browser:<tier>`.
-- `swarm:<model>`: resolve model names with `swarm(action="models", all=true)`, then call `swarm(action="add", model=..., workspace=...)` (`"share"` for writes, `"inherit"` for read-only). Never pass `fork` or prime blind reviewers with your own draft. Land write changes into the main checkout before calling `swarm(action="kill")`.
-- `cli:<command>`: run the configured command via `run_command` with explicit paths, URLs, or artifact directories.
-- `self`: do the step directly in the parent agent.
+**Dispatch guardrails:** check any `Dispatch guardrails` section before slot lookup. A guardrail that assigns work to the parent overrides a playbook's delegation mandate.
+
+**Executors:** chain left to right with `>` (`A > B > C`):
+- `subagent:<tier>` (`inherit` | `pro` | `flash` | `flash_lite`) and `subagent:browser:<tier>`: run via `invoke_subagent` (or `run_workflow` for scripted fan-outs). Use `research` with `Workspace="inherit"` for reads, `self` with `Workspace="share"` (or `"branch"`) for writes, and `browser` for `subagent:browser:<tier>`.
+- `swarm:<model>`: resolve names with `swarm(action="models", all=true)`, then call `swarm(action="add", model=..., workspace=...)` (`"share"` for writes, `"inherit"` for reads). Never pass `fork` or prime blind reviewers with your draft. Land changes before calling `swarm(action="kill")`.
+- `cli:<command>`: run via `run_command` with explicit paths, URLs, or brief files. Single-task CLI workers may edit in place if the parent stays out of that checkout. Parallel runs and `arena` arms must isolate worktrees.
+- `self`: run directly in the parent.
 
 Fall through `>` only when a candidate is unavailable, hits quota limits, or misses a trigger threshold in `notes`. When an override route or fallback fires, name the actual executor in one line of the reply.
 
-**Ownership:** when spawning a worker or verifier that needs a routed step (such as `ui`), resolve that slot up front and write the concrete route into its brief, because workers read `worker.md`, not this file. Subagents run asynchronously and notify on completion; never poll in a loop. You own every worker's and CLI's output. Review the diff and verify the real artifact yourself; never trust a self-report alone.
+**Ownership:** when spawning a worker or verifier that needs a routed step (such as `ui`), resolve that slot up front and write the concrete route into its brief, because workers read `worker.md`, not this file. Subagents notify on completion. Never poll in a loop. You own every worker's and CLI's output. Review the diff and verify the real artifact yourself. Never trust a self-report alone.
 
-**Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Reuse an existing subagent via `send_message` only when the work depends on state costly to move: its checkout, its uncommitted changes, an open browser session, or a process it still runs.
+**Fresh workers by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh worker with the original brief, every later directive, and the prior worker's report and branch. Reuse an existing subagent via `send_message` only when the work depends on state costly to move: its checkout, its uncommitted changes, an open browser session, or a process it still runs.
 
 ## Writing the reply
 

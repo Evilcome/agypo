@@ -18,7 +18,7 @@ Open an `update_steps` checklist with one entry per phase before launching anyth
 
 1. State the done predicate and the artifact or report the fan-out must return.
 2. Choose the shape. Partition into slices, race N workers on identical briefs, or mix both. For a race or mixed shape, declare `first pass`, `rank all`, or `best-of` before spawning.
-3. Read the Subagents section of the **agypo-mode** skill and resolve each slice's execution mechanism and route from its routing table:
+3. Read the Delegation section of the **agypo-mode** skill and resolve each slice's execution mechanism and route from its routing table:
    - **Standard parallel fan-out:** resolve each slice's slot (`explore`, `mechanical`, `implement`, `hard-reason`) from the routing table and spawn parallel workers (`TypeName="self"` for writable/execution workers, `TypeName="research"` for read-only exploration).
    - **Large scripted fan-out / staged pipelines:** use `run_workflow` (see the `run-workflow` skill) with each agent's tier resolved from the same routing table.
    - **Cross-model race or explicit `swarm:<model>` route:** inspect available models with `swarm(action="models", all=true)` and assign explicit models per arm (never pass `fork` for blind or adversarial runs).

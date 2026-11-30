@@ -15,7 +15,7 @@ The scope is what the user names. Otherwise it is the branch diff from its merge
 
 Run Phase A steps 3 and 4 and Phase B of the **arena** skill, with three adjustments:
 - Copy or materialize the scope's uncommitted changes into each adversary's isolated workspace (`Workspace="share"` or `"branch"`).
-- First read the Subagents section of the **agypo-mode** skill and resolve the `interrogate` override or `adversarial` slot, then dispatch adversaries accordingly (isolated `Workspace="share"` / `"branch"` for write/repro subagents or `swarm` arms, never passing `fork`; or the configured external read-only CLI reviewer when specified).
+- First read the Delegation section of the **agypo-mode** skill and resolve the `interrogate` override or `adversarial` slot, then dispatch adversaries accordingly (isolated `Workspace="share"` / `"branch"` for write/repro subagents or `swarm` arms, never passing `fork`; or the configured external read-only CLI reviewer when specified).
 - In place of the arena task and rationale, give each adversary the scope, the intent, and this brief:
 
 > Break this change. Prove each finding with a run against the real code, such as a failing test, a repro script, or command output that shows the wrong behavior. For a design or plan, run a prototype or probe the current tree. Keep repros in your own workspace. Report each finding with a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run. That covers style, naming, structure, and risks that need a future change to matter. No findings is a valid result.
