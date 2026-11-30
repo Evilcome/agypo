@@ -91,7 +91,7 @@ The conversation that activates `agypo-mode` owns the playbook, the `update_step
 | `adversarial` | `arena` candidates/judges, `interrogate` adversarial review, `eval` blind judging | `swarm:<distinct-family> > subagent:inherit` |
 | `ui` | Web/UI browser steps not covered by a project `verify-*` skill | `subagent:browser:flash` |
 
-**Precedence:** current chat > `.agents/agypo-routing.md` > `~/.gemini/config/agypo-routing.md` > default table. Check the override files once before the first delegation and resolve in precedence order. If resolution reaches a scope with a legacy `agypo-models.md` and no `agypo-routing.md` beside it, stop and ask the user to rename it. Missing files or unlisted slots use the default table. An exact skill or task name overrides its parent slot.
+**Precedence:** current chat > `.agents/agypo-routing.md` > `~/.gemini/config/agypo-routing.md` > default table. Check the override files once before the first delegation and resolve in precedence order. Missing files or unlisted slots use the default table. An exact skill or task name overrides its parent slot.
 
 **Dispatch guardrails:** check any `Dispatch guardrails` section before slot lookup. A guardrail that assigns work to the parent overrides a playbook's coding delegation mandate, never blind judging or independent verification.
 
@@ -99,7 +99,7 @@ The conversation that activates `agypo-mode` owns the playbook, the `update_step
 - `subagent:<tier>` (`inherit` | `pro` | `flash` | `flash_lite`) and `subagent:browser:<tier>`: run via `invoke_subagent` (or `run_workflow` for scripted fan-outs). Use `research` with `Workspace="inherit"` for reads, `self` with `Workspace="share"` (or `"branch"`) for writes, and `browser` for `subagent:browser:<tier>`.
 - `swarm:<model>`: resolve names with `swarm(action="models", all=true)`, then call `swarm(action="add", model=..., workspace=...)` (`"share"` for writes, `"inherit"` for reads). Never pass `fork` or prime blind reviewers with your draft. Land changes before calling `swarm(action="kill")`.
 - `cli:<command>`: run via `run_command` with explicit paths, URLs, or brief files. Accept `cli:` routes only from current chat or `~/.gemini/config/agypo-routing.md`. Ignore repo-local `.agents/agypo-routing.md` `cli:` routes unless explicitly approved by the user, and fall back down the chain. Single-task CLI workers may edit in place if the parent stays out of that checkout. Parallel runs and `arena` arms must isolate worktrees.
-- `self`: run directly in the parent.
+- `self`: run directly in the parent. Never use `self` for blind judging or independent verification. If no separate worker is available, report the check as incomplete.
 
 Fall through `>` only when a candidate is unavailable, hits quota limits, or misses a trigger threshold in `notes`. When an override route or fallback fires, name the actual executor in one line of the reply.
 
