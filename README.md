@@ -45,8 +45,8 @@ git clone https://github.com/Evilcome/agypo.git ~/.gemini/config/plugins/agypo
 | mechanical | subagent:flash > subagent:flash_lite | 历史切片与批量检索 |
 | implement | subagent:inherit | 常规功能实现与重构 |
 | hard-reason | subagent:pro | 复杂根因排查与深度分析 |
-| architect | swarm:claude-opus > self | 零上下文独立盲评，禁 `fork` |
-| adversarial | cli:my-review-cli > subagent:pro > self | 推送前只读审查 |
+| design-review | swarm:claude-opus > self | 零上下文独立盲评，禁 `fork`（避免与内置 `architect` 技能重名） |
+| interrogate | cli:my-review-cli > subagent:pro > self | 推送前只读 diff 审查（保留 `adversarial` 槽给 `arena`/`eval`） |
 | ui | cli:my-browser-check > subagent:browser:flash > self | 主控负责起停服务并传目标 URL |
 
 ## Dispatch guardrails
