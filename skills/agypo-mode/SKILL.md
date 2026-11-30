@@ -91,7 +91,7 @@ The conversation that activates `agypo-mode` owns the playbook, the `update_step
 | `adversarial` | `arena` candidates/judges, `interrogate` adversarial review, `eval` blind judging | `swarm:<distinct-family> > subagent:inherit` |
 | `ui` | Web/UI browser steps not covered by a project `verify-*` skill | `subagent:browser:flash` |
 
-**Precedence:** current chat > `.agents/agypo-routing.md` > `~/.gemini/config/agypo-routing.md` > default table. Check the override files once before the first delegation. Missing files or unlisted slots use the default table. An exact skill or task name overrides its parent slot.
+**Precedence:** current chat > `.agents/agypo-routing.md` > `~/.gemini/config/agypo-routing.md` > default table. Check the override files once before the first delegation. If either path has a legacy `agypo-models.md` without an `agypo-routing.md` beside it, stop and ask the user to rename it. Missing files or unlisted slots use the default table. An exact skill or task name overrides its parent slot.
 
 **Dispatch guardrails:** check any `Dispatch guardrails` section before slot lookup. A guardrail that assigns work to the parent overrides a playbook's delegation mandate.
 
