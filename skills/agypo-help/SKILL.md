@@ -122,6 +122,7 @@ For a run that drifts, [`references/prompting.md`](references/prompting.md) has 
 - [`/reflect`](../reflect/SKILL.md) after a session turns its lessons into skill edits the user approves.
 - `/agypo-mode write a skill for <workflow>` runs the authoring playbook. The eval playbook tests a skill change blind.
 - Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong.
+- Customize model or executor routing without editing the plugin via `.agents/agypo-models.md` or `~/.gemini/config/agypo-models.md`. See the Subagents section of [`agypo-mode`](../agypo-mode/SKILL.md) for the routing rules and the [README](../../README.md) for an example.
 
 ## Reply
 

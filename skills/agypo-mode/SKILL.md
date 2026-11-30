@@ -19,7 +19,7 @@ The remaining triggers live only here:
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design or adversarial diff check → **interrogate**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
 - Before commit → strip speculative/redundant code and debug residue against the diff. Before review → **no-comments**.
-- Shipping UI / Web / CLI → use a project-local `verify-*` skill when present; otherwise drive web/UI through the built-in `browser` subagent and CLI/services through `run_command`.
+- Shipping UI / Web / CLI → use a project-local `verify-*` skill first, resolve the `ui` slot per `## Subagents` for uncovered web/UI steps, and drive CLI/services through `run_command`.
 - A number you measured → **benchmark-checklist**.
 - PR status → the **Babysit** playbook. Landing a green stack → the **Shipping** playbook.
 - Bot review comments → judge each on its merits against real code.
@@ -80,16 +80,28 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Subagents
 
-**Use Antigravity native subagents for delegated playbook steps.** The conversation that activates `agypo-mode` owns the playbook, the `update_steps` checklist, and every subagent spawn.
+The conversation that activates `agypo-mode` owns the playbook, the `update_steps` checklist, and every delegation. Resolve each delegated task through the routing table below.
 
-- **Implementation & write delegation:** `invoke_subagent(TypeName="self", Workspace="share", ...)` (or `Workspace="branch"` for fully isolated clones; `Workspace="inherit"` only when intentionally sharing the active checkout). Always open the kickoff with `Read <path>/worker.md before anything else.` and pass file pointers rather than inlined bulk context.
-- **Read-only codebase exploration:** `invoke_subagent(TypeName="research", Workspace="inherit", ...)`.
-- **Web/UI verification:** `invoke_subagent(TypeName="browser", Model="flash", ...)`.
-- **Large fan-outs:** use `invoke_subagent` in parallel or `run_workflow` for multi-stage / many-slice orchestration.
-- **Cross-model bakeoffs / adversarial panels:** use **arena** or **interrogate** (with distinct model families via `swarm(action="models")` when running multi-vendor panels, never passing `fork`).
-- **Model selection:** default to `Model="inherit"` on `invoke_subagent`; use `Model="pro"` for the hardest debugging/architecture work and `Model="flash"` / `"flash_lite"` for routine mechanical slicing or transcript mining. Subagents run asynchronously and notify on completion—never poll in a loop.
+| Slot | Typical work & skills | Default route |
+|---|---|---|
+| `explore` | Read-only codebase investigation, `how`, `why` | `subagent:inherit` (read-only `research`) |
+| `mechanical` | Transcript slicing (`recall`, `automate-me`), bulk lookups, `eval` packing | `subagent:flash` |
+| `implement` | Feature work, refactoring, bug fixes, scoped worker coding | `subagent:inherit` (`self`, `Workspace="share"`) |
+| `hard-reason` | Complex architecture (`architect`), hard root-cause debugging, deep perf analysis | `subagent:pro` |
+| `adversarial` | `arena` candidates/judges, `interrogate` adversarial review, `eval` blind judging | `swarm:<distinct-family> > subagent:inherit` |
+| `ui` | Web/UI browser steps not covered by a project `verify-*` skill | `subagent:browser:flash` |
 
-You own every subagent's work. Review the diff and verify the real output yourself; never trust a subagent's self-report alone.
+**Precedence:** current chat instruction > `.agents/agypo-models.md` > `~/.gemini/config/agypo-models.md` > default table above. Check the two override files once before the first delegation; if neither exists, use the defaults. An exact skill or task name (such as `architect` or `interrogate`) overrides its parent slot. If an override file defines `Dispatch guardrails`, enforce them alongside the table.
+
+**Executors and fallbacks:** routes accept four forms, chained left to right with `>` (e.g. `A > B > C`):
+- `subagent:<tier>` (`inherit` | `pro` | `flash` | `flash_lite`) and `subagent:browser:<tier>`: run via `invoke_subagent` (or `run_workflow` for large scripted fan-outs). Use `research` with `Workspace="inherit"` for read-only work, `self` with `Workspace="share"` (or `"branch"`) for writes, and `browser` for `subagent:browser:<tier>`.
+- `swarm:<model>`: resolve model names with `swarm(action="models", all=true)`, then call `swarm(action="add", model=..., workspace=...)` (`"share"` for writes, `"inherit"` for read-only). Never pass `fork` or prime blind reviewers with your own draft. Land write changes into the main checkout before calling `swarm(action="kill")`.
+- `cli:<command>`: run the configured command via `run_command` with explicit paths, URLs, or artifact directories.
+- `self`: do the step directly in the parent agent.
+
+Fall through `>` only when a candidate is unavailable, hits quota limits, or misses a trigger threshold in `notes`. When an override route or fallback fires, name the actual executor in one line of the reply.
+
+**Ownership:** when spawning a worker or verifier that needs a routed step (such as `ui`), resolve that slot up front and write the concrete route into its brief, because workers read `worker.md`, not this file. Subagents run asynchronously and notify on completion; never poll in a loop. You own every worker's and CLI's output. Review the diff and verify the real artifact yourself; never trust a self-report alone.
 
 **Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Reuse an existing subagent via `send_message` only when the work depends on state costly to move: its checkout, its uncommitted changes, an open browser session, or a process it still runs.
 

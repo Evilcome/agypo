@@ -13,9 +13,9 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3–6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Choose the candidate lineup:
-   - **Default (same-family parallel candidates):** spawn N independent subagents via `invoke_subagent(TypeName="self", Workspace="share", ...)` (or `Workspace="branch"` when full clone isolation is needed). Use `Model="inherit"` or `Model="pro"` for judgment-heavy design tasks, and spawn multiple directions when exploring distinct architectures.
-   - **Cross-model lineup (when `/swarm` is active):** check available models via `swarm(action="models")` and assign distinct model families (e.g. Claude / Gemini / other available frontier models) with `workspace="share"`, keeping at least two runners.
+3. Read the Subagents section of the **agypo-mode** skill and resolve the candidate lineup from its routing table:
+   - **Default (same-family parallel candidates):** route through the `hard-reason` (or `implement`) slot across N independent isolated workspaces (`Workspace="share"` or `"branch"`), spawning multiple directions when exploring distinct architectures.
+   - **Cross-model lineup (when `adversarial` routes to `swarm` or `/swarm` is active):** inspect available models via `swarm(action="models", all=true)` and assign distinct model families with `workspace="share"`, keeping at least two runners and never passing `fork`.
 4. Give each candidate its own output location (an isolated worktree via `Workspace="share"` / `"branch"`, or `/tmp/arena-<slug>/candidate-<n>/`), per the **separate-before-serializing-shared-state** principle skill.
 
 ## Phase B: Fan out
@@ -26,9 +26,9 @@ If a candidate produces no output, proceed with N-1 and note the dropout.
 
 ## Phase C: Cross-judge
 
-After all Phase B candidates complete, spawn one read-only judge to score each candidate by sanitized path label against each rubric criterion and recommend a base:
-- Prefer a different model family than the parent when available (via `swarm` using another vendor's model from `swarm(action="models")`, without passing `fork`).
-- Otherwise run a fresh read-only subagent (`invoke_subagent(TypeName="research", Workspace="inherit", ...)`) and note that cross-vendor judging was skipped.
+After all Phase B candidates complete, read and resolve the `adversarial` slot per the Subagents section of the **agypo-mode** skill, then spawn one read-only judge to score each candidate by sanitized path label against each rubric criterion and recommend a base:
+- Prefer a different model family than the parent when available (via `swarm` using another vendor's model from `swarm(action="models", all=true)`, never passing `fork`), or the configured external read-only CLI reviewer.
+- Otherwise fall through the `adversarial` slot's fallback chain to a fresh read-only subagent and note that cross-vendor judging was skipped.
 
 ## Phase D: Pick a base
 
