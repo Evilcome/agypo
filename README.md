@@ -47,7 +47,7 @@ Example `~/.gemini/config/agypo-routing.md`:
 | hard-reason | subagent:pro | Complex root-cause debugging and deep analysis |
 | architect | self | Routine design sketches stay in the parent (contested designs use `arena`) |
 | adversarial | swarm:claude-opus > subagent:inherit | Blind judging for `arena` and `eval`, never pass `fork` |
-| interrogate | cli:my-review-cli > subagent:pro > self | Pre-push read-only diff review (overrides `adversarial` for `interrogate`) |
+| interrogate | cli:my-review-cli > subagent:pro > subagent:inherit | Pre-push read-only diff review (overrides `adversarial` for `interrogate`) |
 | ui | cli:my-browser-check > subagent:browser:flash > self | Parent starts and stops local servers and passes the target URL |
 
 ## Dispatch guardrails
