@@ -31,8 +31,8 @@ Toggle the plugin on or off from Antigravity's **Customizations** page. Delete t
 `agypo-mode` defines 6 built-in delegation slots (`explore`, `mechanical`, `implement`, `hard-reason`, `adversarial`, and `ui`). All defaults use Antigravity built-in tools and work with zero configuration. To customize executors, fallback chains, or delegation boundaries without editing this repository, create a local routing file:
 
 - **Precedence.** Current chat > `.agents/agypo-routing.md` > `~/.gemini/config/agypo-routing.md` > built-in defaults. Missing files or unlisted slots fall back to the built-in table. An exact skill or task name (such as `architect` or `interrogate`) overrides its parent slot.
-- **Executors and fallbacks.** Chain `subagent:<tier>` (including `subagent:browser:<tier>`), `swarm:<model>`, `cli:<command>`, and `self` left to right with `>` (`A > B > C`). Fall through when a candidate is unavailable, hits quota limits, or misses a threshold in `notes`. Replies name the actual executor whenever an override or fallback fires.
-- **Dispatch guardrails.** Add a `## Dispatch guardrails` section to define parent-only boundaries, blind-review isolation, review caps, or UI server ownership. Guardrails run before slot lookup and override a playbook's default delegation mandate.
+- **Executors and fallbacks.** Chain `subagent:<tier>` (including `subagent:browser:<tier>`), `swarm:<model>`, `cli:<command>`, and `self` left to right with `>` (`A > B > C`). Only current chat and `~/.gemini/config/agypo-routing.md` may define `cli:` routes unless the user explicitly approves a repo-local command. Fall through when a candidate is unavailable, hits quota limits, or misses a threshold in `notes`. Replies name the actual executor whenever an override or fallback fires.
+- **Dispatch guardrails.** Add a `## Dispatch guardrails` section to define parent-only boundaries, blind-review isolation, review caps, or UI server ownership. Guardrails run before slot lookup and override coding delegation mandates, never blind judging or independent verification.
 
 Example `~/.gemini/config/agypo-routing.md`:
 
