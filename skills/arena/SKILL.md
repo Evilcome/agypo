@@ -14,7 +14,7 @@ Every candidate gets the same prompt, so the prompt is the contract.
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3–6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
 3. Read the Delegation section of the **agypo-mode** skill and resolve the candidate lineup from its routing table:
-   - **Default (same-family parallel candidates):** route through the `hard-reason` (or `implement`) slot across N independent isolated workspaces (`Workspace="share"` or `"branch"`), spawning multiple directions when exploring distinct architectures.
+   - **Default (same-family parallel candidates):** route through the `hard-reason` (or `implement` / `ui-implement`) slot across N independent isolated workspaces (`Workspace="share"` or `"branch"`), spawning multiple directions when exploring distinct architectures.
    - **Cross-model lineup (when `adversarial` routes to `swarm` or `/swarm` is active):** inspect available models via `swarm(action="models", all=true)` and assign distinct model families with `workspace="share"`, keeping at least two runners and never passing `fork`.
 4. Give each candidate its own output location (an isolated worktree via `Workspace="share"` / `"branch"`, or `/tmp/arena-<slug>/candidate-<n>/`), per the **separate-before-serializing-shared-state** principle skill.
 

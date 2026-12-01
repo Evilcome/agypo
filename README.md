@@ -12,7 +12,7 @@ A skills-only engineering plugin for Antigravity (AGY). It ports [`pstack`](http
 
 - **Skills only, zero always-on overhead.** No `rules/AGENTS.md`, no blocking hooks, and no global config mutations. Default chats, global `GEMINI.md`, and repo `AGENTS.md` stay untouched until you invoke a skill.
 - **Standalone and progressive.** All 57 skills live as independent `skills/<name>/SKILL.md` files. Invoke any skill directly, or run `/agypo-mode` to load `playbooks/` and `principle-*` skills on demand.
-- **No Cursor dependencies.** Removes Cursor, Bugbot, Origin, Graphite, Grok Automations, and `cursor-team-kit`. Maps workflows to Antigravity built-in tools: `invoke_subagent` with `Workspace="share"` or `"branch"`, `run_workflow`, `swarm`, `update_steps`, `ask_question`, a routable `ui` slot (defaulting to the built-in `browser` subagent), `/goal` with `schedule`, AGY transcript paths, and the `gh` CLI.
+- **No Cursor dependencies.** Removes Cursor, Bugbot, Origin, Graphite, Grok Automations, and `cursor-team-kit`. Maps workflows to Antigravity built-in tools: `invoke_subagent` with `Workspace="share"` or `"branch"`, `run_workflow`, `swarm`, `update_steps`, `ask_question`, a routable `ui-verify` slot (defaulting to the built-in `browser` subagent), `/goal` with `schedule`, AGY transcript paths, and the `gh` CLI.
 
 ## Installation
 
@@ -28,9 +28,9 @@ Toggle the plugin on or off from Antigravity's **Customizations** page. Delete t
 
 ## Routing and guardrails
 
-`agypo-mode` defines 6 built-in delegation slots (`explore`, `mechanical`, `implement`, `hard-reason`, `adversarial`, and `ui`). All defaults use Antigravity built-in tools and work with zero configuration. To customize executors, fallback chains, or delegation boundaries without editing this repository, create a local routing file:
+`agypo-mode` defines 7 built-in delegation slots (`explore`, `mechanical`, `implement`, `ui-implement`, `hard-reason`, `adversarial`, and `ui-verify`). All defaults use Antigravity built-in tools and work with zero configuration. To customize executors, fallback chains, or delegation boundaries without editing this repository, create a local routing file:
 
-- **Precedence.** Current chat > `.agents/agypo-routing.md` > `~/.gemini/config/agypo-routing.md` > built-in defaults. Missing files or unlisted slots fall back to the built-in table. An exact skill or task name (such as `architect` or `interrogate`) overrides its parent slot.
+- **Precedence.** Current chat > `.agents/agypo-routing.md` > `~/.gemini/config/agypo-routing.md` > built-in defaults. Missing files or unlisted slots fall back to the built-in table. An exact skill or task name (such as `architect` or `interrogate`) overrides its parent slot. Within each scope, if `ui-implement` is omitted, it inherits an allowed `implement` route from that scope before falling back.
 - **Executors and fallbacks.** Chain `subagent:<tier>` (including `subagent:browser:<tier>`), `swarm:<model>`, `cli:<command>`, and `self` left to right with `>` (`A > B > C`). Only current chat and `~/.gemini/config/agypo-routing.md` may define `cli:` routes unless the user explicitly approves a repo-local command. Fall through when a candidate is unavailable, hits quota limits, or misses a threshold in `notes`. Replies name the actual executor whenever an override or fallback fires.
 - **Dispatch guardrails.** Add a `## Dispatch guardrails` section to define parent-only boundaries, blind-review isolation, review caps, or UI server ownership. Guardrails run before slot lookup and override coding delegation mandates, never blind judging or independent verification.
 
@@ -44,11 +44,12 @@ Example `~/.gemini/config/agypo-routing.md`:
 | explore | subagent:flash > subagent:inherit | Prefer lighter tier for read-only repo exploration |
 | mechanical | subagent:flash > subagent:flash_lite | Transcript slicing and bulk lookups |
 | implement | subagent:inherit | Routine feature work and refactoring |
+| ui-implement | subagent:inherit | Complex frontend and UI implementation (layout, styling, interactive components) |
 | hard-reason | subagent:pro | Complex root-cause debugging and deep analysis |
 | architect | self | Routine design sketches stay in the parent (contested designs use `arena`) |
 | adversarial | swarm:claude-opus > subagent:inherit | Blind judging for `arena` and `eval`, never pass `fork` |
 | interrogate | cli:my-review-cli > subagent:pro > subagent:inherit | Pre-push read-only diff review (overrides `adversarial` for `interrogate`) |
-| ui | cli:my-browser-check > subagent:browser:flash > self | Parent starts and stops local servers and passes the target URL |
+| ui-verify | cli:my-browser-check > subagent:browser:flash > self | Parent starts and stops local servers and passes the target URL |
 
 ## Dispatch guardrails
 
