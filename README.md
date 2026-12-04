@@ -46,8 +46,8 @@ Example `~/.gemini/config/agypo-routing.md`:
 | implement | subagent:inherit | Routine feature work and refactoring |
 | ui-implement | subagent:inherit | Complex frontend and UI implementation (layout, styling, interactive components) |
 | hard-reason | subagent:pro | Complex root-cause debugging and deep analysis |
-| architect | self | Routine design sketches stay in the parent (contested designs use `arena`) |
-| adversarial | swarm:claude-opus > subagent:inherit | Blind judging for `arena` and `eval`, never pass `fork` |
+| architect | self | Routine design sketches stay in the parent (design comparisons use `design-review` or `arena`) |
+| adversarial | swarm:claude-opus > subagent:inherit | Blind judging for `design-review`, `arena`, and `eval`, never pass `fork` |
 | interrogate | cli:my-review-cli > subagent:pro > subagent:inherit | Pre-push read-only diff review (overrides `adversarial` for `interrogate`) |
 | ui-verify | cli:my-browser-check > subagent:browser:flash > self | Parent starts and stops local servers and passes the target URL |
 

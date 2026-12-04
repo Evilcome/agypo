@@ -16,7 +16,7 @@ The remaining triggers live only here:
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each worker brief, PR `## Why`, and final report with the goal.
 - Starting a delegated worker → native subagents open with `Read <path>/worker.md before anything else.` (`<path>` is this skill's folder), then goal, task, and file pointers. External `cli:` briefs carry goal, scope, file pointers, and acceptance bar.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
-- Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design or adversarial diff check → **interrogate**.
+- Code → name the data shape first. Across a function boundary → **architect**. Design comparison or contested design → `design-review` (or **arena**). Fan-out → **swarm**. Bakeoff → **arena**. Adversarial diff check → **interrogate**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
 - Before commit → strip speculative/redundant code and debug residue against the diff. Before review → **no-comments**.
 - Shipping UI / Web / CLI → use a project-local `verify-*` skill first, resolve the `ui-verify` slot per `## Delegation` for uncovered web/UI steps, and drive CLI/services through `run_command`.
@@ -89,7 +89,7 @@ The conversation that activates `agypo-mode` owns the playbook, the `update_step
 | `implement` | Feature work, refactoring, bug fixes, scoped worker coding | `subagent:inherit` (`self`, `Workspace="share"`) |
 | `ui-implement` | Complex frontend / UI implementation: layout, styling, interactive components, visual parity | `subagent:inherit` (`self`, `Workspace="share"`) |
 | `hard-reason` | Complex architecture (`architect`), hard root-cause debugging, deep perf analysis | `subagent:pro` |
-| `adversarial` | `arena` candidates/judges, `interrogate` adversarial review, `eval` blind judging | `swarm:<distinct-family> > subagent:inherit` |
+| `adversarial` | `design-review` blind design review, `arena` candidates/judges, `interrogate` adversarial review, `eval` blind judging | `swarm:<distinct-family> > subagent:inherit` |
 | `ui-verify` | Web/UI browser verification steps not covered by a project `verify-*` skill | `subagent:browser:flash` |
 
 **Precedence:** current chat > `.agents/agypo-routing.md` > `~/.gemini/config/agypo-routing.md` > default table. Before the first delegation, read the override files once in precedence order with `read_file` or `view_file` on each expanded absolute path. Never probe override files with `run_command`, such as `ls` or `test`. The terminal sandbox blocks paths outside the workspace with `Operation not permitted`. Treat a file as missing only when `read_file` or `view_file` reports that it does not exist. Fall back to the next scope or the default table only when a file is missing, omits the slot, or leaves no allowed route. On a sandbox, permission, or other read error, never fall back silently. Retry with `read_file` or `view_file` on the expanded absolute path. If a persistent error blocks a scope needed for the route or applicable `Dispatch guardrails`, stop and report the error. An exact skill or task name overrides its parent slot. `ui-implement` is a specialization of `implement`: within each scope, if `ui-implement` is omitted, inherit an allowed `implement` route from that scope before falling back to the next scope or the default table.
