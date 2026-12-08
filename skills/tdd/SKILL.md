@@ -34,8 +34,9 @@ Prefer no new test over a bad test. A bad test is one that mostly tests mocks, e
 
 ## Final Response
 
-Report the evidence, not just the outcome:
+Report the root cause and the evidence:
 
+- Describe the root cause. Name the first wrong decision or unhandled state and its code location. Do not stop at the symptom or the patch.
 - Name the failing-before test or executable check and the failure it produced.
 - Name the passing-after test run and any nearby validation performed.
 - If failing-before evidence could not be demonstrated, state why and describe the closest regression check used instead.
