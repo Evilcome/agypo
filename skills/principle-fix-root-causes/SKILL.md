@@ -11,3 +11,4 @@ Fix the fault, not the place where it surfaced. The root cause is the first plac
 - Ask whether the state that triggered the symptom is legitimate. If it is, handle it where the code broke. If it should never exist, a check there hides the bug, so find what produced it. Guards, retries, swallowed errors, clamped values, and discarded state are the usual ways to hide a bug.
 - Fix the pattern, not the instance. Find every place with the same fault.
 - If the deciding fact took a deep dig, propose the cheap, always-on signal that would have shown it at first look.
+- Describe the root cause in your reply. Name the first wrong decision or unhandled state and where it occurred. Do not stop at the symptom or the patch.

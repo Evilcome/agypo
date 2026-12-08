@@ -110,7 +110,7 @@ Fall through `>` only when a candidate is unavailable, hits quota limits, or mis
 
 ## Writing the reply
 
-Write short declarative sentences. Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run.
+Write short declarative sentences. Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run. For any bug fix, describe the root cause in the reply. Name the first wrong decision or unhandled state and where it occurred. Do not stop at the symptom or the patch.
 
 ## Playbooks
 

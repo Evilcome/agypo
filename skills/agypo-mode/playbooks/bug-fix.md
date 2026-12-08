@@ -12,4 +12,4 @@ Be scientific. Every shipped line traces to runtime evidence. Belt-and-suspender
    This is the canonical **sequence-verifiable-units** principle skill, the failing test first and the fix on top.
 6. Run **Opening a PR**.
 
-**Reply:** what was broken, root cause, fix, how you verified. Paste failing-then-passing repro output verbatim.
+**Reply:** what was broken, root cause, fix, how you verified. Describe the root cause as the first wrong decision or unhandled state and its code location, not as a symptom or patch summary such as "missing null check". Paste failing-then-passing repro output verbatim.
