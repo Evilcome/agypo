@@ -1,0 +1,39 @@
+riskPaths:
+  high:
+    - .diffbay.yaml
+    - .github/workflows/**
+    - plugin.json
+    - deploy/**
+    - skills/agypo-mode/**
+    - skills/statechart/scripts/**
+    - scripts/**
+
+brief:
+  context: >-
+    agypo is a skills-only plugin with a plugin.json manifest and 57 standalone
+    skills/<name>/SKILL.md files. skills/agypo-mode/playbooks/ holds the playbooks.
+    skills/statechart/scripts/ contains the Node 24 TypeScript CLI.
+    deploy/release.sh invokes deploy/release.py for release, health, and rollback.
+    Each command writes a single line of JSON to stdout. Deploy requires a clean tree
+    and a fast-forward update, then checks the plugin symlink, manifest, and skills.
+    Health checks detect mid-window corruption and HEAD drift. Rollback cleans up .DS_Store files.
+    plugin.json must be valid. Each skills/<dir>/SKILL.md must have valid YAML frontmatter
+    with name equal to <dir> and a non-empty description. Relative Markdown links in
+    skills/**/SKILL.md and skills/**/playbooks/*.md must resolve to targets inside the repo.
+
+checks:
+  expected:
+    - deploy-and-skills
+    - statechart-check
+
+verifiers:
+  - id: deploy-unittest
+    label: Deploy & release contract tests
+    runner: unittest
+    cwd: deploy
+    failToPass: true
+  - id: skills-integrity
+    label: Skills frontmatter, links, and manifest check
+    runner: command
+    argv: ["python3", "scripts/verify_skills.py"]
+    timeoutSeconds: 60

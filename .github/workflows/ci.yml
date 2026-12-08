@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  deploy-and-skills:
+    name: deploy-and-skills
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check Ruby for the release tests
+        run: ruby --version
+      - name: Test the release contract
+        run: python3 -m unittest discover -s deploy -p 'test_*.py' -v
+      - name: Verify skills and manifest
+        run: python3 scripts/verify_skills.py
+      - name: Test the verifier
+        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+
+  statechart-check:
+    name: statechart-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Check wrapper and TypeScript syntax
+        working-directory: skills/statechart/scripts
+        shell: bash
+        run: |
+          for file in package.json tsconfig.json statechart; do
+            test -f "$file" || { echo "Missing $file" >&2; exit 1; }
+          done
+          sh -n statechart
+          shopt -s dotglob globstar nullglob
+          sources=(**/*.ts)
+          if (( ${#sources[@]} == 0 )); then
+            echo "No TypeScript sources found" >&2
+            exit 1
+          fi
+          for source in "${sources[@]}"; do node --check "$source"; done
+      - name: Type-check statechart
+        run: |
+          npm --prefix "$RUNNER_TEMP/statechart-tsc" install --no-save --no-audit --no-fund typescript@5.8.3 @types/node@24.0.0
+          "$RUNNER_TEMP/statechart-tsc/node_modules/.bin/tsc" --noEmit -p skills/statechart/scripts/tsconfig.json --typeRoots "$RUNNER_TEMP/statechart-tsc/node_modules/@types"
+      - name: Smoke-test the Node 24 CLI
+        run: |
+          status=0
+          skills/statechart/scripts/statechart 2>"$RUNNER_TEMP/statechart.stderr" || status=$?
+          test "$status" -eq 2
+          grep -F 'Usage: statechart' "$RUNNER_TEMP/statechart.stderr"
+      - name: Run statechart tests when present
+        working-directory: skills/statechart/scripts
+        shell: bash
+        run: |
+          node -e 'const test = require("./package.json").scripts?.test; if (typeof test !== "string" || !test.trim()) throw Error("Missing scripts.test")'
+          if compgen -G 'test/*.test.ts' > /dev/null; then
+            npm install --no-audit --no-fund && npm test
+          else
+            echo "::notice::No test/*.test.ts files are present yet."
+          fi
